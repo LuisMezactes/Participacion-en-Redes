@@ -1,0 +1,242 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dashboard: Participación de Gobiernos Locales en Redes de Ciudades</title>
+<meta name="claude:search" content="Tablero interactivo para buscar proyectos de cooperación de ciudades argentinas por red (Mercociudades, ICLEI, CIDEU) y distinguirlos de las Unidades Temáticas de cada red. Incluye filtros por tipo, año, tema y ciudad, resumen y detalle de cada caso. Benchmarking del Workshop de funcionarios, Paradiplomacia.org.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Concepto: banda institucional azul marino, filtros por red arriba como selector principal, resultados en dos zonas visualmente distintas (proyectos = tarjetas, Unidades Temáticas = filas con sello). */
+:root{
+  --bg:#FFFFFF; --surface:#F2F4F8; --line:#D9DEE8; --fg:#001136; --muted:#4B5873;
+  --accent:#00AAFE; --accent-ink:#001136; --band:#001136; --band-fg:#FFFFFF;
+  --c-proj:#001136; --c-ut:#00AAFE; --sel:#E1F4FF;
+  --font-ui:"JUST Sans","Arial",system-ui,sans-serif; --font-read:"Sentient","Georgia",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#001136; --surface:#0B2048; --line:#243A66; --fg:#FFFFFF; --muted:#A9B6D0;
+  --accent:#00AAFE; --band:#000A24; --c-proj:#FFFFFF; --c-ut:#00AAFE; --sel:#0F2D5E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#001136; --surface:#0B2048; --line:#243A66; --fg:#FFFFFF; --muted:#A9B6D0;
+  --accent:#00AAFE; --band:#000A24; --c-proj:#FFFFFF; --c-ut:#00AAFE; --sel:#0F2D5E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-ui);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--band-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+header .wrap{padding-block:22px 24px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p.sub{margin:0;color:#C9D3E6;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.kpi{border-top:2px solid var(--accent);padding-top:8px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:800}
+.kpi span{font-size:13px;color:#C9D3E6}
+section{padding-block:22px 0}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px;color:var(--muted);font-weight:700}
+.nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.net{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.net:hover{border-color:var(--accent)}
+.net:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.card summary:focus-visible,.chk:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.net[aria-pressed=true]{border-color:var(--accent);background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent)}
+.net .n{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:16px}
+.net .n em{font-style:normal;font-variant-numeric:tabular-nums;font-size:22px}
+.bar{display:flex;gap:2px;height:10px}
+.bar i{display:block;height:100%;border-radius:2px}
+.bar .p{background:var(--c-proj)}.bar .u{background:var(--c-ut)}
+.net small{color:var(--muted);font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:22px;padding:14px;background:var(--surface);border-radius:8px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.field .lab{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+input[type=search],select{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;min-width:0}
+input[type=search]{width:100%}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{all:unset;cursor:pointer;padding:9px 14px;font-size:14px;font-weight:700;border-right:1.5px solid var(--line);min-height:22px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:#001136}
+.chk{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.reset{all:unset;cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:8px 4px}
+.grow{flex:1 1 240px}
+select{max-width:100%}#tema{max-width:260px}
+.timeline{margin-top:18px}
+.years{display:flex;align-items:flex-end;gap:3px;height:64px;border-bottom:1px solid var(--line)}
+.years div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0;height:100%}
+.years i{display:block;background:var(--c-proj);border-radius:2px 2px 0 0}
+.yl{display:flex;gap:3px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.yl span{flex:1;text-align:center;min-width:0}
+.resbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.resbar strong{font-size:18px}
+.group{margin-top:22px}
+.group>h3{display:flex;align-items:center;gap:10px;font-size:18px;margin:0 0 4px}
+.group>p{margin:0 0 12px;color:var(--muted);font-size:14px;max-width:70ch}
+.dot{width:14px;height:14px;border-radius:3px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{border:1.5px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.card summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card summary::-webkit-details-marker{display:none}
+.card[open]{grid-column:1/-1;border-color:var(--accent)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid var(--line);color:var(--fg);white-space:nowrap}
+.pill.net-p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pill.ok{border-color:var(--accent)}
+.card h4{margin:0;font-size:16px;line-height:1.3;text-wrap:balance}
+.card .where{font-size:13.5px;color:var(--muted)}
+.det{padding:0 16px 16px;display:grid;gap:12px;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:14px;margin:0 16px 0;padding-inline:0}
+.det>div{min-width:0}
+.det .full{grid-column:1/-1}
+.det dt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:2px}
+.det dd{margin:0;font-family:var(--font-read);font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.det a{color:var(--fg);text-underline-offset:3px}
+.card[open] .det{margin-bottom:16px}
+.ut-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.ut{border:1.5px solid var(--line);border-left:6px solid var(--c-ut);border-radius:6px;padding:10px 14px;background:var(--surface);min-width:0}
+.ut h4{margin:2px 0 2px;font-size:15px;line-height:1.3}
+.ut .where{font-size:13.5px;color:var(--muted)}
+.tag-ut{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}
+footer{padding-block:28px 40px;color:var(--muted);font-size:13px;max-width:80ch}
+@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}.det{grid-template-columns:1fr}.tools{padding:12px}.field.grow{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){.net,.card{transition:border-color .15s,background .15s}}
+</style>
+
+<header class="band"><div class="wrap">
+  <p class="eyebrow">Paradiplomacia.org · Mundo Multilateral</p>
+  <h1>Dashboard: Participación de Gobiernos Locales en Redes de Ciudades</h1>
+  <p class="sub">Benchmarking del Workshop de funcionarios. Elegí una red, filtrá y abrí cada caso para ver qué ciudades participaron y qué resultados hay documentados.</p>
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+</div></header>
+
+<main class="wrap">
+  <section aria-labelledby="h-redes">
+    <h2 id="h-redes">1 · Red de ciudades</h2>
+    <div class="nets" id="nets"></div>
+    <div class="legend"><span><i style="background:var(--c-proj);border:1px solid var(--line)"></i>Proyectos</span><span><i style="background:var(--c-ut)"></i>Unidades Temáticas</span></div>
+  </section>
+
+  <section aria-labelledby="h-filtros">
+    <h2 id="h-filtros">2 · Filtros</h2>
+    <div class="tools">
+      <div class="field"><span class="lab" id="lab-tipo">Mostrar</span>
+        <div class="seg" role="group" aria-labelledby="lab-tipo" id="seg">
+          <button data-k="todo" aria-pressed="true">Todo</button>
+          <button data-k="proyecto" aria-pressed="false">Proyectos</button>
+          <button data-k="ut" aria-pressed="false">Unidades Temáticas</button>
+        </div></div>
+      <div class="field grow"><label for="q">Buscar por ciudad, tema o palabra</label>
+        <input type="search" id="q" placeholder="Ej.: Santa Fe, género, economía circular"></div>
+      <div class="field"><label for="tema">Tema</label><select id="tema"></select></div>
+      <div class="field"><label for="anio">Año</label><select id="anio"></select></div>
+      <label class="chk"><input type="checkbox" id="conres"> Con resultados informados</label>
+      <button class="reset" id="reset" type="button">Limpiar filtros</button>
+    </div>
+  </section>
+
+  <section class="timeline" id="tl" aria-label="Proyectos por año"></section>
+
+  <section aria-live="polite">
+    <div class="resbar"><strong id="count"></strong></div>
+    <div id="out"></div>
+  </section>
+
+  <footer>Fuente: planilla “Benchmarking Workshop funcionarios” (44 registros). Las Unidades Temáticas se identifican por el tipo “Coordinación temática” (incluye comisiones y grupos de trabajo). La “ciudad líder” se toma del dato de ciudades participantes cuando figura como coordinadora o mentora. “Con resultados informados” indica que la planilla trae un texto de resultado; no implica que el proyecto sea un caso de éxito, porque varias fichas aclaran que faltan evidencias.</footer>
+</main>
+
+<script>
+const DATA = [{"id": 0, "anio": 2017, "anioTxt": "2017", "nombre": "Fortalecimiento de la cultura emprendedora local y del entramado socioproductivo", "desc": "Fortalecer el emprendimiento local y el entramado socioproductivo.", "tipo": "Cooperación Sur-Sur / Desarrollo económico local", "programa": "Cooperación Sur-Sur", "tema": "Desarrollo económico local", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Medellín (CO).", "coord": "Santa Fe", "resultado": "Se realizaron misiones técnicas recíprocas, un seminario de emprendedurismo y un informe final conjunto. Mercociudades recoge un testimonio institucional sobre la incorporación de aprendizajes a Santa Fe Activa. El caso muestra cómo la red facilita la transferencia de conocimientos y su aplicación en la gestión local. No se identificaron indicadores de empleo o creación de empresas atribuibles al proyecto.", "fuentes": ["https://sursurmercociudades.org/wp-content/uploads/2022/06/La-Cooperacion-Sur-Sur-en-mercociudades-espanol_01.pdf"], "kind": "proyecto"}, {"id": 1, "anio": 2017, "anioTxt": "2017", "nombre": "Cooperación en Gobierno Abierto, Córdoba – São Paulo", "desc": "Intercambiar experiencias de gobierno abierto.", "tipo": "Cooperación Sur-Sur / Gobierno abierto", "programa": "Cooperación Sur-Sur", "tema": "Gobierno abierto", "red": "Mercociudades", "otras": [], "ciudades": "Córdoba (AR, coord.); São Paulo (BR).", "coord": "Córdoba", "resultado": "El proyecto fue seleccionado para financiamiento en 2017. El informe oficial de julio de 2018 indica que todavía no había comenzado a ejecutarse. No se localizó evidencia posterior suficiente para acreditar su ejecución y resultados. Por ello, no puede presentarse aún como un caso de éxito; tampoco corresponde concluir que nunca se realizó. Queda pendiente obtener un informe posterior o final.", "fuentes": ["https://sursurmercociudades.org/wp-content/uploads/2022/06/Informe-Programa-de-Cooperacion-sursur-de-Mercociudades-julio-2018.pdf"], "kind": "proyecto"}, {"id": 2, "anio": 2018, "anioTxt": "2018", "nombre": "Atención integral y primeras infancias: políticas públicas para los niños y niñas de Medellín y San Justo", "desc": "Fortalecer políticas de atención integral a la primera infancia.", "tipo": "Cooperación Sur-Sur / Primera infancia", "programa": "Cooperación Sur-Sur", "tema": "Primera infancia", "red": "Mercociudades", "otras": [], "ciudades": "San Justo (AR, coord.); Medellín (CO).", "coord": "San Justo", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 3, "anio": 2018, "anioTxt": "2018", "nombre": "Áreas Metropolitanas: desafíos para su consolidación en un marco de gobernanza", "desc": "Abordar la consolidación de áreas metropolitanas y su gobernanza.", "tipo": "Cooperación Sur-Sur / Gobernanza metropolitana", "programa": "Cooperación Sur-Sur", "tema": "Gobernanza metropolitana", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Córdoba, Tandil y Avellaneda (AR). Socio: UNL.", "coord": "Santa Fe", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 4, "anio": 2018, "anioTxt": "2018", "nombre": "Hacia un plan de juventudes de Mercociudades con perspectiva de género", "desc": "Impulsar un plan de juventudes con perspectiva de género.", "tipo": "Cooperación Sur-Sur / Juventudes y género", "programa": "Cooperación Sur-Sur", "tema": "Juventudes y género", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe y Quilmes (AR); unidades temáticas de Juventudes y de Género y Municipio.", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 5, "anio": 2019, "anioTxt": "2019", "nombre": "Mejoramiento de viviendas sociales: una alternativa desde la economía circular", "desc": "Aplicar la economía circular al mejoramiento de viviendas sociales.", "tipo": "Cooperación Sur-Sur / Vivienda y economía circular", "programa": "Cooperación Sur-Sur", "tema": "Vivienda y economía circular", "red": "Mercociudades", "otras": [], "ciudades": "Tandil (AR, coord.); Montevideo (UY).", "coord": "Tandil", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 6, "anio": 2019, "anioTxt": "2019", "nombre": "Experiencia de Intercambio y Cooperación Técnico-Cultural", "desc": "Desarrollar un intercambio de cooperación técnica y cultural.", "tipo": "Cooperación Sur-Sur / Cooperación técnico-cultural", "programa": "Cooperación Sur-Sur", "tema": "Cooperación técnico-cultural", "red": "Mercociudades", "otras": [], "ciudades": "General Alvear (AR, coord.); Riobamba (EC). Socio: ESPOCH.", "coord": "General Alvear", "resultado": "ESPOCH confirma el intercambio recíproco de cinco estudiantes y un docente por institución: diez estudiantes y dos docentes en total. Las actividades abordaron biotecnología y biorremediación ambiental. El resultado inmediato fue la movilidad académica y el intercambio de conocimientos mediante la articulación de municipios e instituciones educativas. Es una experiencia ejecutada; no se identificó una evaluación de sus efectos posteriores.", "fuentes": ["https://secretariaacademica.espoch.edu.ec/es/noticia/1", "https://alvearmendoza.gob.ar/wp-content/uploads/2023/09/Alvear-en-el-Mundo-2.pdf"], "kind": "proyecto"}, {"id": 7, "anio": 2019, "anioTxt": "2019", "nombre": "Mujeres en la ciudad: herramientas para reflexionar y diseñar el espacio público desde una perspectiva de género interseccional", "desc": "Desarrollar herramientas para diseñar el espacio público con perspectiva de género interseccional.", "tipo": "Cooperación Sur-Sur / Urbanismo y género", "programa": "Cooperación Sur-Sur", "tema": "Urbanismo y género", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Asunción (PY).", "coord": "Santa Fe", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 8, "anio": 2019, "anioTxt": "2019", "nombre": "Reducción de desigualdades con enfoque en transversalizar las perspectivas de territorio, género y raza/etnia en las políticas públicas", "desc": "Transversalizar las perspectivas de territorio, género y raza o etnia en las políticas públicas.", "tipo": "Cooperación Sur-Sur / Inclusión e igualdad", "programa": "Cooperación Sur-Sur", "tema": "Inclusión e igualdad", "red": "Mercociudades", "otras": [], "ciudades": "São Paulo (BR, coord.); La Paz (BO); Niterói (BR); Buenos Aires (AR).", "coord": "São Paulo", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 9, "anio": 2019, "anioTxt": "2019", "nombre": "El acceso a la comunicación en el paradigma social de la discapacidad", "desc": "Abordar el acceso a la comunicación desde el modelo social de la discapacidad.", "tipo": "Cooperación Sur-Sur / Accesibilidad comunicacional", "programa": "Cooperación Sur-Sur", "tema": "Accesibilidad comunicacional", "red": "Mercociudades", "otras": [], "ciudades": "Montevideo (UY, coord.); Villa Carlos Paz y Santa Fe (AR); La Paz (BO). Socios: ALAPA y Mírame Bien.", "coord": "Montevideo", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 10, "anio": 2019, "anioTxt": "2019", "nombre": "Construcción de ciudades sostenibles: revalorización y planificación de los espacios públicos desde una mirada inclusiva", "desc": "Revalorizar y planificar espacios públicos desde una mirada inclusiva.", "tipo": "Cooperación Sur-Sur / Urbanismo sostenible", "programa": "Cooperación Sur-Sur", "tema": "Urbanismo sostenible", "red": "Mercociudades", "otras": [], "ciudades": "Avellaneda (AR, coord.); Canelones (UY).", "coord": "Avellaneda", "resultado": "Se completó un ciclo de tres seminarios virtuales en 2021 sobre gestión y planificación inclusiva de espacios públicos. El intercambio permitió compartir experiencias municipales sobre áreas verdes, accesibilidad y programas sociales. Al cierre del ciclo virtual, la etapa presencial seguía pendiente. Se acredita cooperación técnica, pero no nuevas obras atribuibles al proyecto. Corresponde a Avellaneda, Santa Fe, y a la convocatoria 2020.", "fuentes": ["https://sursurmercociudades.org/wp-content/uploads/2022/12/PCSSM_Avellaneda_2020.pdf", "https://www.imcanelones.gub.uy/noticias/cierre-del-ciclo-intercambio-virtual-sobre-espacios-publicos-entre-intendencia-canelones"], "kind": "proyecto"}, {"id": 11, "anio": 2021, "anioTxt": "2021", "nombre": "Ciudad Digital 2022", "desc": "Promover una ciudad digital; el índice no detalla sus componentes.", "tipo": "Cooperación Sur-Sur / Transformación digital", "programa": "Cooperación Sur-Sur", "tema": "Transformación digital", "red": "Mercociudades", "otras": [], "ciudades": "Esteban Echeverría (AR, coord.); São Leopoldo (BR).", "coord": "Esteban Echeverría", "resultado": "Se documentan visitas técnicas recíprocas: São Leopoldo conoció el centro de monitoreo de Esteban Echeverría en agosto de 2022; posteriormente, funcionarios argentinos visitaron sistemas de monitoreo y proyectos educativos tecnológicos en São Leopoldo. El caso evidencia continuidad de la cooperación y aprendizaje sobre modernización municipal. No se identificaron mediciones de mejoras en tiempos o costos atribuibles al proyecto.", "fuentes": ["https://sursurmercociudades.org/wp-content/uploads/2024/01/Informe-del-PCSSM-2022-1.pdf", "https://www.estebanecheverria.gob.ar/wp-content/uploads/2023/12/newsletterCGLU_%20dic23_es.pdf"], "kind": "proyecto"}, {"id": 12, "anio": 2022, "anioTxt": "2022", "nombre": "Economía Social: fortalecimiento de la política pública con mujeres emprendedoras de las ferias", "desc": "Fortalecer la política de economía social con mujeres emprendedoras de ferias.", "tipo": "Cooperación Sur-Sur / Economía social y género", "programa": "Cooperación Sur-Sur", "tema": "Economía social y género", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Montevideo (UY); Rosario (AR).", "coord": "Santa Fe", "resultado": "El proyecto “Economía social: fortalecimiento de la política pública para con mujeres emprendedoras de las ferias” permitió fortalecer las capacidades municipales y la formación de las feriantes mediante la cooperación entre Santa Fe —ciudad coordinadora—, Rosario y Montevideo. Su principal aporte fue sistematizar experiencias locales y construir herramientas compartidas de gestión, regulación y acompañamiento con perspectiva de género. Se redacto el documento: APORTES PARA LA POLÍTICA PÚBLICA DE ECONOMÍA SOCIAL LATINOAMERICANA de parte de los tres municipios cooperantes.", "fuentes": ["https://drive.google.com/file/d/1ZnVeWhmjHYuymqSs3jFTZtHMNkcjIuDG/view?usp=drive_link", "https://docs.google.com/document/d/1yOyPhaMDdVAkupQJPgG9B83oOtRMnoC_ysBZxmPiSbs/edit?tab=t.0"], "kind": "proyecto"}, {"id": 13, "anio": 2022, "anioTxt": "2022", "nombre": "Servicios turísticos accesibles regionales. Sistema de recolección, repositorio y divulgación de servicios turísticos accesibles de Mercociudades", "desc": "Crear un sistema de recolección, repositorio y divulgación de servicios turísticos accesibles.", "tipo": "Cooperación Sur-Sur / Turismo accesible", "programa": "Cooperación Sur-Sur", "tema": "Turismo accesible", "red": "Mercociudades", "otras": [], "ciudades": "Canelones (UY, coord.); Villa Carlos Paz y Santa Fe (AR).", "coord": "Canelones", "resultado": "El proyecto impulsó actividades regionales de turismo accesible. El congreso de junio de 2023 reunió a más de 200 personas, según Canelones, y se realizaron recorridos con personas con discapacidad y referentes de Uruguay, Argentina y Chile. Se acreditan formación, intercambio y participación de actores públicos y privados. No se pudo verificar la finalización y funcionamiento del repositorio regional previsto.", "fuentes": ["https://www.imcanelones.gub.uy/noticias/impulsando-inclusion-junta-departamental-canelones-destaca-avances-area-discapacidad", "https://www.imcanelones.gub.uy/noticias/turismo-accesible-un-recorrido-diferentes-puntos-turisticos-canelones"], "kind": "proyecto"}, {"id": 14, "anio": 2022, "anioTxt": "2022", "nombre": "Mujeres rioplatenses sembrando futuro", "desc": "Cooperación centrada en mujeres; el índice no precisa actividades ni alcance.", "tipo": "Cooperación Sur-Sur / Cooperación con enfoque de género", "programa": "Cooperación Sur-Sur", "tema": "Cooperación con enfoque de género", "red": "Mercociudades", "otras": [], "ciudades": "Quilmes (AR, coord.); Canelones (UY). Socios: FLACSO Uruguay y UNQ.", "coord": "Quilmes", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 15, "anio": 2023, "anioTxt": "2023", "nombre": "Promoviendo territorios de cuidados", "desc": "Promover un enfoque territorial de los cuidados.", "tipo": "Cooperación Sur-Sur / Políticas de cuidados", "programa": "Cooperación Sur-Sur", "tema": "Políticas de cuidados", "red": "Mercociudades", "otras": [], "ciudades": "Quilpué (CL) y Santa Fe (AR), coordinadoras.", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 16, "anio": 2023, "anioTxt": "2023", "nombre": "Desarrollo y evaluación de una webapp para la protección y la reducción de daños en jóvenes usuarios/as de sustancias psicoactivas de las ciudades de Montevideo y Córdoba", "desc": "Desarrollar y evaluar una aplicación web para protección y reducción de daños en jóvenes que usan sustancias psicoactivas.", "tipo": "Cooperación Sur-Sur / Salud pública y tecnología", "programa": "Cooperación Sur-Sur", "tema": "Salud pública y tecnología", "red": "Mercociudades", "otras": [], "ciudades": "Montevideo (UY); Córdoba (AR); Universidad Nacional de Córdoba.", "coord": "", "resultado": "El proyecto articula gobiernos locales y universidades para evaluar una intervención mediante Con.Sumo.Cuidado. Las convocatorias de 2024 acreditan avances en el reclutamiento; el diseño prevé mediciones antes y después de la intervención y a los tres meses. No se localizaron resultados finales suficientes para afirmar una reducción del consumo o de los daños. La evaluación, el libro electrónico y las jornadas previstos no deben confundirse con resultados ya alcanzados.", "fuentes": ["https://montevideo.gub.uy/noticias/sociedad/investigacion-para-reducir-consumo-de-sustancias-psicoactivas", "https://preprod.sursurmercociudades.org/wp-content/uploads/2023/09/DETALLE-ACTIVIDADES-2023.pdf"], "kind": "proyecto"}, {"id": 17, "anio": 2024, "anioTxt": "2024", "nombre": "Alianza multiactor y multinivel para la generación de capacidades técnicas en financiamiento climático en el ámbito regional de Mercociudades", "desc": "Generar capacidades técnicas para acceder a financiamiento climático mediante una alianza multiactor y multinivel.", "tipo": "Cooperación Sur-Sur / Financiamiento climático", "programa": "Cooperación Sur-Sur", "tema": "Financiamiento climático", "red": "Mercociudades", "otras": [], "ciudades": "Rosario (AR, coord.); Canelones (UY). Socio: Ministerio de Ambiente y Cambio Climático de Santa Fe.", "coord": "Rosario", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 18, "anio": 2024, "anioTxt": "2024", "nombre": "Ciudades faro del desarrollo sostenible", "desc": "Cooperación orientada al desarrollo sostenible; el índice no detalla sus actividades.", "tipo": "Cooperación Sur-Sur / Desarrollo sostenible", "programa": "Cooperación Sur-Sur", "tema": "Desarrollo sostenible", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Montevideo (UY). Socio: UNL.", "coord": "Santa Fe", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 19, "anio": 2025, "anioTxt": "2025", "nombre": "Mujeres protagonistas: bioconstrucción, energía solar y economía circular con perspectiva de género", "desc": "Articular bioconstrucción, energía solar y economía circular con perspectiva de género.", "tipo": "Cooperación Sur-Sur / Sostenibilidad y género", "programa": "Cooperación Sur-Sur", "tema": "Sostenibilidad y género", "red": "Mercociudades", "otras": [], "ciudades": "Despeñaderos (AR, coord.); Canelones (UY). Socio: UNR.", "coord": "Despeñaderos", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 20, "anio": 2025, "anioTxt": "2025", "nombre": "Construyendo ciudades seguras: bases para la generación de políticas públicas en seguridad con perspectiva de género", "desc": "Sentar bases para políticas públicas de seguridad con perspectiva de género.", "tipo": "Cooperación Sur-Sur / Seguridad ciudadana y género", "programa": "Cooperación Sur-Sur", "tema": "Seguridad ciudadana y género", "red": "Mercociudades", "otras": [], "ciudades": "Valparaíso (CL, coord.); Niterói (BR).", "coord": "Valparaíso", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 21, "anio": 2025, "anioTxt": "2025", "nombre": "Desarrollos productivos sostenibles a partir de la economía circular. Intercambio de experiencias entre Santa Fe y Porto Alegre", "desc": "Intercambiar experiencias de desarrollo productivo sostenible basadas en economía circular.", "tipo": "Cooperación Sur-Sur / Producción y economía circular", "programa": "Cooperación Sur-Sur", "tema": "Producción y economía circular", "red": "Mercociudades", "otras": [], "ciudades": "Santa Fe (AR, coord.); Porto Alegre (BR).", "coord": "Santa Fe", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 22, "anio": null, "anioTxt": "s/f", "nombre": "100% Energías Renovables (100%RE)", "desc": "Facilitar la transición a sistemas energéticos 100% renovables mediante planificación local participativa alineada con las NDC.", "tipo": "Transición energética", "programa": "Transición energética", "tema": "", "red": "ICLEI", "otras": [], "ciudades": "La Plata, Rosario y Avellaneda (AR).", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 23, "anio": null, "anioTxt": "s/f", "nombre": "EcoLogistics", "desc": "Fortalecer capacidades y políticas para una logística urbana de cargas con menos emisiones y contaminación. Financiamiento: BMU de Alemania mediante IKI.", "tipo": "Movilidad y logística sostenible", "programa": "Movilidad y logística sostenible", "tema": "", "red": "ICLEI", "otras": [], "ciudades": "Córdoba, Rosario y Santa Fe (AR).", "coord": "", "resultado": "Se produjeron diagnósticos de transporte de cargas, líneas de base de emisiones y planes de acción de logística urbana de bajo carbono para las ciudades participantes. En Rosario se implementó un piloto de bicicletas públicas de carga. El caso muestra cómo la red conecta asistencia técnica, planificación y ejecución local. Los escenarios de reducción de emisiones son proyecciones y no deben presentarse como reducciones efectivamente medidas.", "fuentes": ["https://sustainablemobility.iclei.org/wpdm-package/ecologistics-report-2021/?wpdmdl=70498", "https://despacio.org/2023/04/10/ecologistics-resultados-y-experiencias-en-america-latina-2018-2022/"], "kind": "proyecto"}, {"id": 24, "anio": null, "anioTxt": "s/f", "nombre": "UrbanShift", "desc": "Impulsar inversiones de bajo carbono, conservación y planificación urbana integrada. El documento menciona a PNUMA como financiador y a varios organismos implementadores.", "tipo": "Desarrollo urbano y acción climática", "programa": "Desarrollo urbano y acción climática", "tema": "", "red": "ICLEI", "otras": ["C40"], "ciudades": "CABA, Mar del Plata, Mendoza y Ushuaia (AR).", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 25, "anio": 2021, "anioTxt": "2021", "nombre": "Plan de Ordenamiento Urbano Ambiental de Reconquista", "desc": "Asistencia técnica y capacitación para instrumentar el plan urbano ambiental.", "tipo": "Asistencia técnica / planificación urbana", "programa": "Asistencia técnica", "tema": "planificación urbana", "red": "CIDEU", "otras": [], "ciudades": "Reconquista (AR).", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 26, "anio": 2001, "anioTxt": "2001", "nombre": "Plan Estratégico de Rafaela", "desc": "Asistencia técnica y capacitación para instrumentar el plan estratégico local.", "tipo": "Asistencia técnica / planificación estratégica", "programa": "Asistencia técnica", "tema": "planificación estratégica", "red": "CIDEU", "otras": [], "ciudades": "Rafaela (AR).", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 27, "anio": 2026, "anioTxt": "2026", "nombre": "Mentoría Medellín a San Martín", "desc": "Acompañar una estrategia de internacionalización municipal: cooperación, inversiones, redes y sostenibilidad institucional.", "tipo": "Mentoría / internacionalización", "programa": "Mentoría", "tema": "internacionalización", "red": "CIDEU", "otras": [], "ciudades": "Medellín (CO, mentora); San Martín (AR).", "coord": "Medellín", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 28, "anio": 2025, "anioTxt": "2025", "nombre": "Mentoría San Martín a Mendoza", "desc": "Fortalecer la interoperabilidad y el Data Warehouse mediante gobernanza de datos, arquitectura en la nube y análisis.", "tipo": "Mentoría / transformación digital", "programa": "Mentoría", "tema": "transformación digital", "red": "CIDEU", "otras": [], "ciudades": "San Martín (AR, mentora); Mendoza (AR).", "coord": "San Martín", "resultado": "La mentoría concluyó en julio de 2025, con seis sesiones de trabajo, intercambio de documentación técnica y firma de un convenio de cooperación. San Martín compartió experiencias en gestión de datos, interoperabilidad, nube y gobernanza de información. Se acredita una cooperación técnica completada que facilita el aprendizaje entre municipios. La implementación posterior de todas las soluciones compartidas en Mendoza requiere evidencia adicional.", "fuentes": ["https://www.cideu.org/wp-content/uploads/2.-CIDEU-Informe-secretaria-general-2024-2025.pdf", "https://prensa.ciudaddemendoza.gob.ar/2025/07/11/la-ciudad-y-el-municipio-bonaerense-de-san-martin-cerraron-de-manera-exitosa-su-programa-de-mentoria/"], "kind": "proyecto"}, {"id": 29, "anio": 2024, "anioTxt": "2024", "nombre": "Mentoría Zaragoza a Cañada de Gómez", "desc": "Actualizar el plan estratégico iniciado en 2009 y diseñar el plan de acción Cañada +20.", "tipo": "Mentoría / planificación estratégica", "programa": "Mentoría", "tema": "planificación estratégica", "red": "CIDEU", "otras": [], "ciudades": "Zaragoza (ES, mentora); Cañada de Gómez (AR).", "coord": "Zaragoza", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 30, "anio": 2024, "anioTxt": "2024", "nombre": "Mentoría San Sebastián a San Martín", "desc": "Poner en marcha un Plan Estratégico Urbano mediante dos sesiones virtuales y una visita técnica, con foco en diagnóstico y gobernanza.", "tipo": "Mentoría / planificación estratégica", "programa": "Mentoría", "tema": "planificación estratégica", "red": "CIDEU", "otras": [], "ciudades": "San Sebastián o Donostia (ES, mentora); San Martín (AR).", "coord": "San Sebastián o Donostia", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 31, "anio": null, "anioTxt": "2011–2024; otros cargos sin fecha", "nombre": "Trayectoria de Esteban Echeverría en redes", "desc": "Participación en Mercociudades desde 2011; Consejo Directivo en 2015–2019 y vicepresidencia de Desarrollo Urbano Sostenible y Cambio Climático desde noviembre de 2019.", "tipo": "Liderazgo institucional", "programa": "Liderazgo institucional", "tema": "", "red": "Mercociudades", "otras": ["CGLU", "ICLEI"], "ciudades": "Esteban Echeverría (AR); Tandil (AR) en la vicepresidencia compartida citada.", "coord": "", "resultado": null, "fuentes": [], "kind": "proyecto"}, {"id": 32, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Desarrollo Social", "desc": "Coordinación de un espacio de trabajo de la red sobre desarrollo social.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Villa Carlos Paz (AR, coordinadora); otras ciudades no informadas.", "coord": "Villa Carlos Paz", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 33, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Desarrollo Urbano", "desc": "Coordinación de un espacio de trabajo de la red sobre desarrollo urbano.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "San Justo (AR, coordinadora); otras ciudades no informadas.", "coord": "San Justo", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 34, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Educación", "desc": "Coordinación de un espacio de trabajo de la red sobre educación.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "San Justo (AR, coordinadora); otras ciudades no informadas.", "coord": "San Justo", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 35, "anio": null, "anioTxt": "s/f", "nombre": "Grupo de Trabajo en Cultura del Deporte, la Actividad Física y la Recreación", "desc": "Coordinación de un espacio de trabajo de la red sobre deporte y recreación.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "San Justo (AR, coordinadora); otras ciudades no informadas.", "coord": "San Justo", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 36, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Derechos Humanos y Migraciones", "desc": "Coordinación de un espacio de trabajo de la red sobre derechos humanos y migraciones.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Quilmes (AR, coordinadora); otras ciudades no informadas.", "coord": "Quilmes", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 37, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Discapacidad e Inclusión", "desc": "Coordinación de un espacio de trabajo de la red sobre discapacidad e inclusión.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Lincoln (AR, coordinadora); otras ciudades no informadas.", "coord": "Lincoln", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 38, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Planificación Estratégica y Áreas Metropolitanas", "desc": "Coordinación de un espacio de trabajo de la red sobre planificación metropolitana.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "La Plata (AR, coordinadora); otras ciudades no informadas.", "coord": "La Plata", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 39, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Políticas Alimentarias Urbanas", "desc": "Coordinación de un espacio de trabajo de la red sobre políticas alimentarias.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Rosario (AR, coordinadora); otras ciudades no informadas.", "coord": "Rosario", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 40, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Seguridad Ciudadana", "desc": "Coordinación de un espacio de trabajo de la red sobre seguridad ciudadana.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Godoy Cruz (AR, coordinadora); otras ciudades no informadas.", "coord": "Godoy Cruz", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 41, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Autonomía, Gestión y Participación", "desc": "Coordinación de un espacio de trabajo de la red sobre gestión y participación.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Ayacucho (AR, coordinadora); otras ciudades no informadas.", "coord": "Ayacucho", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 42, "anio": null, "anioTxt": "s/f", "nombre": "Comisión de Economía Social y Solidaria", "desc": "Coordinación de un espacio de trabajo de la red sobre economía social.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Rosario (AR, coordinadora); otras ciudades no informadas.", "coord": "Rosario", "resultado": null, "fuentes": [], "kind": "ut"}, {"id": 43, "anio": null, "anioTxt": "s/f", "nombre": "Unidad Temática de Desarrollo Económico Local", "desc": "Coordinación de un espacio de trabajo de la red sobre desarrollo económico local.", "tipo": "Coordinación temática", "programa": "Coordinación temática", "tema": "", "red": "Mercociudades", "otras": [], "ciudades": "Buenos Aires (AR, coordinadora); otras ciudades no informadas.", "coord": "Buenos Aires", "resultado": null, "fuentes": [], "kind": "ut"}];
+const $ = s => document.querySelector(s);
+const NETS = ['Mercociudades','CIDEU','ICLEI'];
+const NETDESC = {Mercociudades:'Red de ciudades del Mercosur',CIDEU:'Centro Iberoamericano de Desarrollo Estratégico Urbano',ICLEI:'Gobiernos locales por la sostenibilidad'};
+const st = {red:null, kind:'todo', q:'', tema:'', anio:'', conres:false};
+const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+DATA.forEach(d=>{d.hay=norm([d.nombre,d.desc,d.tipo,d.ciudades,d.resultado,d.red,d.otras.join(' ')].join(' '))});
+
+function temaOf(d){return d.kind==='ut'?'':(d.tema||d.programa)}
+const temas=[...new Set(DATA.map(temaOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+$('#tema').innerHTML='<option value="">Todos</option>'+temas.map(t=>`<option>${esc(t)}</option>`).join('');
+const years=[...new Set(DATA.map(d=>d.anio).filter(Boolean))].sort();
+$('#anio').innerHTML='<option value="">Todos</option>'+years.map(y=>`<option>${y}</option>`).join('');
+
+function match(d,{ignoreRed=false,ignoreKind=false}={}){
+  if(!ignoreRed&&st.red&&d.red!==st.red)return false;
+  if(!ignoreKind&&st.kind!=='todo'&&d.kind!==st.kind)return false;
+  if(st.q&&!d.hay.includes(norm(st.q)))return false;
+  if(st.tema&&temaOf(d)!==st.tema)return false;
+  if(st.anio&&String(d.anio)!==st.anio)return false;
+  if(st.conres&&!d.resultado)return false;
+  return true;
+}
+
+function renderNets(){
+  const base=DATA.filter(d=>match(d,{ignoreRed:true}));
+  const all=base.length;
+  const items=[{k:null,name:'Todas las redes',list:base,desc:'Vista completa'}].concat(NETS.map(n=>({k:n,name:n,list:base.filter(d=>d.red===n),desc:NETDESC[n]})));
+  const max=Math.max(...items.map(i=>i.list.length),1);
+  $('#nets').innerHTML=items.map(i=>{
+    const p=i.list.filter(d=>d.kind==='proyecto').length,u=i.list.length-p;
+    return `<button class="net" data-k="${i.k??''}" aria-pressed="${st.red===i.k}">
+      <span class="n"><span>${esc(i.name)}</span><em>${i.list.length}</em></span>
+      <span class="bar" style="width:${Math.max(i.list.length/max*100,i.list.length?6:0)}%">${p?`<i class="p" style="flex:${p}"></i>`:''}${u?`<i class="u" style="flex:${u}"></i>`:''}</span>
+      <small>${p} proyecto${p===1?'':'s'} · ${u} unidad${u===1?'':'es'} temática${u===1?'':'s'}<br>${esc(i.desc)}</small></button>`}).join('');
+  document.querySelectorAll('.net').forEach(b=>b.onclick=()=>{st.red=b.dataset.k||null;render()});
+}
+
+function renderKpis(list){
+  const p=list.filter(d=>d.kind==='proyecto').length,u=list.length-p;
+  const cities=new Set();list.forEach(d=>{if(d.coord)cities.add(d.coord)});
+  const con=list.filter(d=>d.kind==='proyecto'&&d.resultado).length;
+  $('#kpis').innerHTML=[[p,'proyectos'],[u,'unidades temáticas'],[cities.size,'ciudades líderes o coordinadoras'],[con,'proyectos con resultados informados']].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+
+function renderTimeline(){
+  const list=DATA.filter(d=>match(d,{ignoreKind:true})&&d.kind==='proyecto'&&d.anio);
+  if(!list.length){$('#tl').innerHTML='';return}
+  const lo=Math.min(...list.map(d=>d.anio)),hi=Math.max(...list.map(d=>d.anio));
+  const ys=[];for(let y=lo;y<=hi;y++)ys.push(y);
+  const by=y=>list.filter(d=>d.anio===y).length;const mx=Math.max(...ys.map(by));
+  const skip=Math.ceil(ys.length/ (innerWidth<680?7:26));
+  $('#tl').innerHTML=`<h2>Proyectos por año de convocatoria o inicio</h2><div class="years">${ys.map(y=>`<div title="${y}: ${by(y)} proyecto(s)"><i style="height:${by(y)/mx*100}%;min-height:${by(y)?3:0}px"></i></div>`).join('')}</div><div class="yl">${ys.map((y,i)=>`<span>${i%skip===0?y:''}</span>`).join('')}</div>`;
+}
+
+function links(d){return d.fuentes.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a>`).join('<br>')}
+function card(d){
+  const lines=[];
+  return `<details class="card"><summary>
+    <span class="meta"><span class="pill net-p">${esc(d.red)}</span><span class="pill">${esc(d.anioTxt)}</span>${d.resultado?'<span class="pill ok">Con resultados</span>':''}</span>
+    <h4>${esc(d.nombre)}</h4>
+    <span class="where">${esc(d.tema||d.programa)}${d.coord?' · Ciudad líder: '+esc(d.coord):''}</span></summary>
+    <dl class="det">
+      <div class="full"><dt>Descripción</dt><dd>${esc(d.desc)}</dd></div>
+      <div><dt>Ciudades participantes</dt><dd>${esc(d.ciudades||'No informado')}</dd></div>
+      <div><dt>Tipo</dt><dd>${esc(d.tipo)}${d.otras.length?'<br>También mencionada: '+esc(d.otras.join(', ')):''}</dd></div>
+      <div class="full"><dt>Resultado</dt><dd>${d.resultado?esc(d.resultado):'No informado en la planilla'}</dd></div>
+      ${d.fuentes.length?`<div class="full"><dt>Fuentes</dt><dd>${links(d)}</dd></div>`:''}
+    </dl></details>`;
+}
+function ut(d){
+  return `<div class="ut"><span class="tag-ut">Unidad Temática · ${esc(d.red)}</span><h4>${esc(d.nombre.replace(/^Unidad Temática de /,''))}</h4><span class="where">${esc(d.ciudades||'')}</span></div>`;
+}
+
+function render(){
+  renderNets();
+  const list=DATA.filter(d=>match(d));
+  renderKpis(list);renderTimeline();
+  const P=list.filter(d=>d.kind==='proyecto').sort((a,b)=>(b.anio||0)-(a.anio||0)),U=list.filter(d=>d.kind==='ut');
+  $('#count').textContent=`${list.length} resultado${list.length===1?'':'s'}${st.red?' en '+st.red:''}`;
+  let h='';
+  if(P.length)h+=`<div class="group"><h3><span class="dot" style="background:var(--c-proj);border:1px solid var(--line)"></span>Proyectos (${P.length})</h3><p>Iniciativas concretas de cooperación, asistencia técnica o mentoría. Tocá una para ver el detalle.</p><div class="grid">${P.map(card).join('')}</div></div>`;
+  if(U.length)h+=`<div class="group"><h3><span class="dot" style="background:var(--c-ut)"></span>Unidades Temáticas (${U.length})</h3><p>Espacios permanentes de trabajo de la red, coordinados por una ciudad. No son proyectos con inicio y cierre.</p><div class="ut-list">${U.map(ut).join('')}</div></div>`;
+  if(!list.length)h='<div class="empty">No hay registros con esos filtros. Probá limpiar la búsqueda o elegir otra red.</div>';
+  $('#out').innerHTML=h;
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
+}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;render()});
+$('#q').oninput=e=>{st.q=e.target.value;render()};
+$('#tema').onchange=e=>{st.tema=e.target.value;render()};
+$('#anio').onchange=e=>{st.anio=e.target.value;render()};
+$('#conres').onchange=e=>{st.conres=e.target.checked;render()};
+$('#reset').onclick=()=>{Object.assign(st,{red:null,kind:'todo',q:'',tema:'',anio:'',conres:false});$('#q').value='';$('#tema').value='';$('#anio').value='';$('#conres').checked=false;render()};
+addEventListener('resize',renderTimeline);
+render();
+</script>
+
+</body></html>
